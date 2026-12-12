@@ -1,0 +1,36 @@
+services:
+  app:
+    build:
+      context: .
+      args:
+        OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+        BACKEND_MODULE: ${BACKEND_MODULE:-app.main:app}
+        VITE_API_URL: /api
+        REACT_APP_API_URL: /api
+    image: projet-all-in-one:latest
+    container_name: projet-all-in-one
+    ports:
+      - "${APP_PORT:-8080}:80"
+    environment:
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:9b}
+      OLLAMA_BASE_URL: http://127.0.0.1:11434
+      OLLAMA_HOST: 127.0.0.1:11434
+      BACKEND_MODULE: ${BACKEND_MODULE:-app.main:app}
+      PRELOAD_MODEL: ${PRELOAD_MODEL:-true}
+      OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-30m}
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://127.0.0.1/ >/dev/null && curl -fs http://127.0.0.1:11434/api/tags >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 180s
+    # Pas de volume sur /opt/ollama/models : le modèle vit dans l'image.
+    # GPU NVIDIA (optionnel) : décommenter le bloc ci-dessous
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
